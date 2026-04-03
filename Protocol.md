@@ -1,22 +1,6 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><h1>KrepAPI wire protocol</h1>
-<p>Binary layout is implemented in <a href="https://github.com/RafaelK-F/KrepAPI/blob/main/protocol/src/main/java/net/shik/krepapi/protocol/ProtocolMessages.java"><code>ProtocolMessages</code></a> and mirrored by Fabric <code>CustomPayload</code> + <code>StreamCodec</code> classes under <code>net.shik.krepapi.net</code>.</p>
-<h2>Versioning</h2>
+# KrepAPI wire protocol
 
-Constant | Meaning
--- | --
-KrepapiProtocolVersion.CURRENT | Bump when field order or semantics change.
-
-
-<h2>Kick reasons (suggested text)</h2>
-<p>See <a href="https://github.com/RafaelK-F/KrepAPI/blob/main/protocol/src/main/java/net/shik/krepapi/protocol/KrepapiKickReasons.java"><code>KrepapiKickReasons</code></a>.</p>
-<h2>Paper vs Fabric</h2>
-<p>Paper sends the same bytes via <code>Player.sendPluginMessage(plugin, channel, byte[])</code>. The Fabric client registers the same payload ids, so no separate "legacy channel" is required when using standard plugin channels on 1.21+.</p></body></html><!--EndFragment-->
-</body>
-</html># KrepAPI wire protocol
-
-Binary layout is implemented in [`[ProtocolMessages](https://github.com/RafaelK-F/KrepAPI/blob/main/protocol/src/main/java/net/shik/krepapi/protocol/ProtocolMessages.java)`](https://github.com/RafaelK-F/KrepAPI/blob/main/protocol/src/main/java/net/shik/krepapi/protocol/ProtocolMessages.java) and mirrored by Fabric `CustomPayload` + `StreamCodec` classes under `net.shik.krepapi.net`.
+Binary layout is implemented in [`ProtocolMessages`](https://github.com/RafaelK-F/KrepAPI/blob/main/protocol/src/main/java/net/shik/krepapi/protocol/ProtocolMessages.java) and mirrored by Fabric `CustomPayload` + `StreamCodec` classes under `net.shik.krepapi.net`.
 
 ## Versioning
 
@@ -35,7 +19,7 @@ Identifiers match vanilla custom payload ids (`namespace:path`):
 | `krepapi:s2c_bindings` | S → C | Server-defined key bindings. |
 | `krepapi:c2s_key_action` | C → S | Key press/release for a binding `actionId`. |
 
-Constants live in [`[KrepapiChannels](https://github.com/RafaelK-F/KrepAPI/blob/main/protocol/src/main/java/net/shik/krepapi/protocol/KrepapiChannels.java)`](https://github.com/RafaelK-F/KrepAPI/blob/main/protocol/src/main/java/net/shik/krepapi/protocol/KrepapiChannels.java).
+Constants live in [`KrepapiChannels`](https://github.com/RafaelK-F/KrepAPI/blob/main/protocol/src/main/java/net/shik/krepapi/protocol/KrepapiChannels.java).
 
 ## `s2c_hello`
 
@@ -81,7 +65,7 @@ Large lists may use Fabric `registerLarge` on the client mod; Paper should keep 
 
 ## Kick reasons (suggested text)
 
-See [`[KrepapiKickReasons](https://github.com/RafaelK-F/KrepAPI/blob/main/protocol/src/main/java/net/shik/krepapi/protocol/KrepapiKickReasons.java)`](https://github.com/RafaelK-F/KrepAPI/blob/main/protocol/src/main/java/net/shik/krepapi/protocol/KrepapiKickReasons.java).
+See [`KrepapiKickReasons`](https://github.com/RafaelK-F/KrepAPI/blob/main/protocol/src/main/java/net/shik/krepapi/protocol/KrepapiKickReasons.java).
 
 ## Paper vs Fabric
 
