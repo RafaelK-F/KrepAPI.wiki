@@ -1,8 +1,45 @@
-# KrepAPI
+<html>
+<body>
+<!--StartFragment--><html><head></head><body><h1>KrepAPI</h1>
+<p>Fabric client mod (Minecraft 1.21.x / Yarn) plus a shared binary protocol for <strong>server-driven key bindings</strong>, <strong>raw key events</strong> with optional <strong>vanilla blocking</strong>, and an optional <strong>handshake</strong> so Paper or Fabric dedicated servers can require the mod.</p>
+<hr>
+<h2>How it works</h2>
+<pre><code>Player joins
+    └─► Paper sends       s2c_hello        (protocolVersion, minModVersion, nonce)
+            └─► Fabric replies             c2s_client_info  (version, capabilities, nonce echo)
+                    └─► Paper sends        s2c_bindings     (actionId list + default keys)
+                                └─► Fabric registers KeyMapping entries
+                                        └─► On press → c2s_key_action (actionId, phase, seq)
+</code></pre>
+<p>The server never touches GLFW directly; the client never exposes raw input without a server opt-in.</p>
+<hr>
+<h2>Modules</h2>
 
-KrepAPI is a Minecraft mod + server library that lets a **Paper server push custom key bindings to a Fabric client** and receive key-press events back — all over vanilla plugin-message channels (`krepapi:*`).
+Module | Role
+-- | --
+:protocol | Channel ids, varint/UTF helpers, ProtocolMessages encode/decode — no Minecraft dependency.
+Root (fabric-loom) | Fabric client + common code: payloads, server networking, mixins, KrepApi.
+:paper-plugin | Reference Paper plugin — plugin messages, handshake, config.yml.
 
-No custom proxy, no packet injection. If both sides speak the same protocol version the handshake completes automatically on join.
+
+<h2>Build</h2>
+<pre><code>./gradlew build
+./gradlew :paper-plugin:jar
+</code></pre>
+<hr>
+<h2>Wiki pages</h2>
+<ul>
+<li><strong><a href="https://claude.ai/chat/Protocol">Protocol</a></strong> — Wire format reference: channels, packet field tables, capability bits, kick reasons.</li>
+<li><strong><a href="https://claude.ai/chat/Client-API">Client API</a></strong> — Fabric-side API: raw key listeners, server binding registration, handshake flow, dedicated-server mode.</li>
+<li><strong><a href="https://claude.ai/chat/Paper-Plugin">Paper Plugin</a></strong> — Server-side setup: <code>config.yml</code> options, protocol-only usage, security notes.</li>
+</ul>
+<hr>
+<h2>Security note</h2>
+<p><code>c2s_key_action</code> is <strong>untrusted input</strong>. Always rate-limit incoming packets, validate <code>actionId</code> against what you sent in <code>s2c_bindings</code>, and never grant privileged actions based solely on key packets. See <a href="https://claude.ai/chat/Paper-Plugin#security">Paper Plugin → Security</a> for details.</p></body></html><!--EndFragment-->
+</body>
+</html># KrepAPI
+
+Fabric client mod (Minecraft 1.21.x / Yarn) plus a shared binary protocol for **server-driven key bindings**, **raw key events** with optional **vanilla blocking**, and an optional **handshake** so Paper or Fabric dedicated servers can require the mod.
 
 ---
 
@@ -10,78 +47,42 @@ No custom proxy, no packet injection. If both sides speak the same protocol vers
 
 ```
 Player joins
-    └─► Paper sends s2c_hello  (protocolVersion, minModVersion, nonce)
-            └─► Fabric replies  c2s_client_info (version, capabilities, nonce echo)
-                    └─► Paper sends s2c_bindings  (actionId list + default keys)
+    └─► Paper sends       s2c_hello        (protocolVersion, minModVersion, nonce)
+            └─► Fabric replies             c2s_client_info  (version, capabilities, nonce echo)
+                    └─► Paper sends        s2c_bindings     (actionId list + default keys)
                                 └─► Fabric registers KeyMapping entries
                                         └─► On press → c2s_key_action (actionId, phase, seq)
 ```
 
-The server never touches GLFW directly; the client never exposes raw input without a server opt-in. Both sides validate the nonce to prevent spoofing.
+The server never touches GLFW directly; the client never exposes raw input without a server opt-in.
 
 ---
 
 ## Modules
 
-| Module | Description |
+| Module | Role |
 |---|---|
-| `protocol` | Shared wire-format codec (`ProtocolMessages`, `KrepapiChannels`). No Minecraft dependency — usable from any JVM project. |
-| `fabric-mod` | Fabric 1.21.x client mod. Provides `KrepApi` listener API, raw-key pipeline, and `KeyMapping` injection from server bindings. |
-| `paper-plugin` | Reference Paper 1.21.x plugin. Handles handshake, binding push, key-action logging, and optional client enforcement. |
+| `:protocol` | Channel ids, varint/UTF helpers, `ProtocolMessages` encode/decode — no Minecraft dependency. |
+| Root (`fabric-loom`) | Fabric client + common code: payloads, server networking, mixins, `KrepApi`. |
+| `:paper-plugin` | Reference Paper plugin — plugin messages, handshake, `config.yml`. |
 
----
+## Build
 
-## Quick start
-
-### Server (Paper)
-
-1. Drop `KrepAPI-Paper-*.jar` into `plugins/`.
-2. Start the server — a default `config.yml` is generated.
-3. Listen for key actions in your own plugin:
-
-```java
-// In your own Paper plugin, depend on KrepAPI-Paper
-KrepapiEvents.KEY_ACTION.register((player, action) -> {
-    if (action.actionId().equals("my_plugin:open_menu")) {
-        // open your menu for the player
-    }
-});
 ```
-
-4. Push bindings to a player after join:
-
-```java
-KrepapiFabricServerNetworking.sendBindings(player, List.of(
-    new BindingEntry("my_plugin:open_menu", "Open Menu", GLFW.GLFW_KEY_M, false, "My Plugin")
-));
-```
-
-### Client (Fabric)
-
-Install the Fabric mod alongside your other mods. No configuration needed — the mod negotiates with the server on every join. Server-defined bindings appear under **Controls → KrepAPI / Server** and can be rebound by the player.
-
-To intercept raw GLFW events independently of server bindings:
-
-```java
-KrepApi.registerRawKeyListener(event -> {
-    if (event.key() == GLFW.GLFW_KEY_F5 && event.glfwAction() == GLFW.GLFW_PRESS) {
-        return true; // consume — blocks vanilla perspective toggle
-    }
-    return false;
-});
+./gradlew build
+./gradlew :paper-plugin:jar
 ```
 
 ---
 
 ## Wiki pages
 
-- **[[Protocol](https://github.com/RafaelK-F/KrepAPI/wiki/Protocol)]** — Wire format reference: channels, packet field tables, capability bits, kick reasons.
-- **[[Client API](https://github.com/RafaelK-F/KrepAPI/wiki/Client-API)]** — Fabric-side API: raw key listeners, server binding registration, handshake flow, dedicated-server mode.
-- **[[Paper Plugin](https://github.com/RafaelK-F/KrepAPI/wiki/Paper-Plugin)]** — Server-side setup: `config.yml` options, protocol-only usage, security notes.
+- **[[Protocol](https://claude.ai/chat/Protocol)](Protocol)** — Wire format reference: channels, packet field tables, capability bits, kick reasons.
+- **[[Client API](https://claude.ai/chat/Client-API)](Client-API)** — Fabric-side API: raw key listeners, server binding registration, handshake flow, dedicated-server mode.
+- **[[Paper Plugin](https://claude.ai/chat/Paper-Plugin)](Paper-Plugin)** — Server-side setup: `config.yml` options, protocol-only usage, security notes.
 
 ---
 
 ## Security note
 
 `c2s_key_action` is **untrusted input**. Always rate-limit incoming packets, validate `actionId` against what you sent in `s2c_bindings`, and never grant privileged actions based solely on key packets. See [[Paper Plugin → Security](https://claude.ai/chat/Paper-Plugin#security)](Paper-Plugin#security) for details.
-```
