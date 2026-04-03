@@ -2,7 +2,7 @@
 
 ## Raw keys and vanilla override
 
-Register a listener with [`[KrepApi](https://github.com/RafaelK-F/KrepAPI/blob/main/src/client/java/net/shik/krepapi/api/KrepApi.java)`](https://github.com/RafaelK-F/KrepAPI/blob/main/src/client/java/net/shik/krepapi/api/KrepApi.java). Returning `true` from [`[KrepapiKeyListener.onKey](https://github.com/RafaelK-F/KrepAPI/blob/main/src/client/java/net/shik/krepapi/api/KrepapiKeyListener.java)`](https://github.com/RafaelK-F/KrepAPI/blob/main/src/client/java/net/shik/krepapi/api/KrepapiKeyListener.java) cancels further vanilla handling for that GLFW event (see `KeyboardMixin`).
+Register a listener with [`KrepApi`](https://github.com/RafaelK-F/KrepAPI/blob/main/src/client/java/net/shik/krepapi/api/KrepApi.java). Returning `true` from [`KrepapiKeyListener.onKey`](https://github.com/RafaelK-F/KrepAPI/blob/main/src/client/java/net/shik/krepapi/api/KrepapiKeyListener.java) cancels further vanilla handling for that GLFW event (see `KeyboardMixin`).
 
 ```java
 KrepApi.registerRawKeyListener(event -> {
@@ -28,7 +28,7 @@ Translation keys default to `krepapi.server.<sanitized_actionId>`. Add matching 
 
 ## Vanilla override from server
 
-If a binding entry has `overrideVanilla: true`, the client adds the binding's **default** GLFW key to a consume list in [`[KrepapiKeyPipeline](https://github.com/RafaelK-F/KrepAPI/blob/main/src/client/java/net/shik/krepapi/client/KrepapiKeyPipeline.java)`](https://github.com/RafaelK-F/KrepAPI/blob/main/src/client/java/net/shik/krepapi/client/KrepapiKeyPipeline.java). If the player rebound the key in controls, override matching may not apply until rebinding is reflected (limitation of this reference).
+If a binding entry has `overrideVanilla: true`, the client adds the binding's **default** GLFW key to a consume list in [`KrepapiKeyPipeline`](https://github.com/RafaelK-F/KrepAPI/blob/main/src/client/java/net/shik/krepapi/client/KrepapiKeyPipeline.java). If the player rebound the key in controls, override matching may not apply until rebinding is reflected (limitation of this reference).
 
 ## Handshake
 
@@ -40,4 +40,4 @@ On `s2c_hello`, the client automatically sends `c2s_client_info` with:
 
 ## Fabric dedicated server
 
-[`[KrepapiFabricServerNetworking](https://github.com/RafaelK-F/KrepAPI/blob/main/src/main/java/net/shik/krepapi/server/KrepapiFabricServerNetworking.java)`](https://github.com/RafaelK-F/KrepAPI/blob/main/src/main/java/net/shik/krepapi/server/KrepapiFabricServerNetworking.java) mirrors the Paper handshake. Set `KrepapiFabricServerNetworking.requireClientOnDedicatedServer = true` from your mod if you want the same kick behaviour as Paper's `require-krepapi` (default is `false` for LAN / integrated server friendliness).
+[`KrepapiFabricServerNetworking`](https://github.com/RafaelK-F/KrepAPI/blob/main/src/main/java/net/shik/krepapi/server/KrepapiFabricServerNetworking.java) mirrors the Paper handshake. Set `KrepapiFabricServerNetworking.requireClientOnDedicatedServer = true` from your mod if you want the same kick behaviour as Paper's `require-krepapi` (default is `false` for LAN / integrated server friendliness).
