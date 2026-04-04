@@ -8,15 +8,22 @@
 
 ## Paper Plugin 1.0.0 Release
 
-**Problem:** The `paper-plugin` module is currently a reference implementation only — it logs `c2s_key_action` packets to the console and sends placeholder example bindings. It exposes no usable API for server developers.
-
-**Goal:** A complete first release (`1.0.0`) delivering:
-
-- A clean Java API for defining and sending bindings via a `KrepApiServer.defineBinding(...)` builder
-- A Paper `Event` system for `c2s_key_action`: `KrepapiKeyActionEvent` carrying `Player`, `actionId`, `phase`, and `sequence`
-- Removal of all `example-bindings` placeholder logic from the production JAR
-- Javadoc coverage for all public API classes
-- Published as a standalone `.jar` with the `:protocol` module shadowed in
+A complete, production-ready plugin that allows any server operator to use KrepAPI without writing any code. Custom key bindings are defined entirely in `config.yml`, each mapped to a server command that is executed when the player presses the assigned key. The plugin handles the full handshake, binding dispatch, and key event processing automatically.
+ 
+The full source code is published alongside the release to serve as a clean, well-commented template for developers building their own KrepAPI-based plugins.
+ 
+**Configuration (`config.yml`):**
+ 
+| Key | Default | Description |
+|---|---|---|
+| `require-krepapi` | `true` | Kick players who do not have the mod installed |
+| `minimum-mod-version` | `1.0` | Minimum accepted client mod version |
+| `handshake-timeout-ticks` | `200` | Ticks before a missing handshake triggers a kick |
+| `bindings.<id>.key` | — | GLFW key assigned to this binding |
+| `bindings.<id>.display-name` | — | Label shown in the client controls screen |
+| `bindings.<id>.override-vanilla` | `false` | Block vanilla key handling for this key |
+| `bindings.<id>.category` | `server` | Controls screen category |
+| `bindings.<id>.command` | — | Command executed on the server when the key is pressed |
 
 ---
 
