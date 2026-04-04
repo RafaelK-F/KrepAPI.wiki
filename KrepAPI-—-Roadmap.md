@@ -1,7 +1,3 @@
-# KrepAPI — Roadmap
-
----
-
 ## 1. `overrideVanilla` Key-Blocking Fix
 
 **Problem:** `KrepapiKeyPipeline` constructs the consume list from the raw `defaultKey` GLFW integer received in `s2c_bindings`. If the player rebinds the key via Minecraft's controls screen, `overrideVanilla` continues to match against the original default key rather than the currently bound one.
