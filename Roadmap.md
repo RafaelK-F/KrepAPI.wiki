@@ -1,4 +1,4 @@
-## 1. `overrideVanilla` Key-Blocking Fix
+## `overrideVanilla` Key-Blocking Fix
 
 **Problem:** `KrepapiKeyPipeline` constructs the consume list from the raw `defaultKey` GLFW integer received in `s2c_bindings`. If the player rebinds the key via Minecraft's controls screen, `overrideVanilla` continues to match against the original default key rather than the currently bound one.
 
@@ -6,7 +6,7 @@
 
 ---
 
-## 2. Paper Plugin 1.0.0 Release
+## Paper Plugin 1.0.0 Release
 
 **Problem:** The `paper-plugin` module is currently a reference implementation only — it logs `c2s_key_action` packets to the console and sends placeholder example bindings. It exposes no usable API for server developers.
 
@@ -20,7 +20,7 @@
 
 ---
 
-## 3. Improved Custom Key System
+## Improved Custom Key System
 
 **Problem:** Client-side custom keys currently require working directly at the `KrepApi.registerRawKeyListener` listener level. Server-side bindings offer no structured builder. Translation keys for `s2c_bindings` entries default to auto-generated `krepapi.server.<sanitized_actionId>` strings with no readable fallback in the controls screen.
 
@@ -32,7 +32,7 @@
 
 ---
 
-## 4. Persistent Key Saving
+## Persistent Key Saving
 
 **Problem:** Server-sent `KeyMapping` entries (from `s2c_bindings`) are not persisted. Player remaps of those keys are lost on restart because Minecraft's `options.txt` only covers vanilla keybinds. Additionally, each incoming `s2c_bindings` packet recreates all entries from scratch, overwriting any existing player remaps.
 
@@ -45,7 +45,7 @@
 
 ---
 
-## 5. Minecraft 1.26.x Support
+## Minecraft 1.26.x Support
 
 - Update Yarn mappings, Fabric Loom, and Fabric API to target 1.26.x
 - Bump `KrepapiProtocolVersion.CURRENT` if field order or wire semantics change (per the versioning policy in `protocol.md`)
@@ -54,7 +54,7 @@
 
 ---
 
-## 6. Multi-Loader Support (NeoForge, Forge, Quilt)
+## Multi-Loader Support (NeoForge, Forge, Quilt)
 
 **Problem:** The root module is exclusively `fabric-loom` with Yarn mappings. NeoForge uses `IPayloadType` and `neoforge.mods.toml`; Forge has its own networking stack; Quilt requires `quilt.mod.json`.
 
@@ -69,7 +69,7 @@
 
 ---
 
-## 7. Buffer Size Optimisation
+## Buffer Size Optimisation
 
 **Problem:** `s2c_bindings` payloads containing many bindings with long `actionId` or `displayName` strings may exceed the vanilla custom payload size limit. The current implementation allocates buffers without pre-calculating the required capacity. Client-side use of `registerLarge` is documented as a note only and not enforced.
 
@@ -82,7 +82,7 @@
 
 ---
 
-## 8. Server-Side Security Implementation for Developers
+## server-Side Security Implementation for Developers
 
 **Problem:** `c2s_key_action` packets are client-generated and entirely untrusted. The `paper-plugin` documentation advises rate-limiting and `actionId` validation, but neither measure is implemented. The `sequence` varint in `c2s_key_action` is not validated server-side.
 
