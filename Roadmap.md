@@ -1,11 +1,3 @@
-## `overrideVanilla` Key-Blocking Fix
-
-**Problem:** `KrepapiKeyPipeline` constructs the consume list from the raw `defaultKey` GLFW integer received in `s2c_bindings`. If the player rebinds the key via Minecraft's controls screen, `overrideVanilla` continues to match against the original default key rather than the currently bound one.
-
-**Fix:** Instead of caching the raw GLFW integer from the wire packet, the pipeline must read `KeyMapping.key` (`InputConstants.Key`) after registering the `KeyMapping` entries. The consume list in `KrepapiKeyPipeline` must be evaluated live against the current `KeyMapping` values on every key event — not once at `s2c_bindings` reception.
-
----
-
 ## Paper Plugin 1.0.0 Release
 
 A complete, production-ready plugin that allows any server operator to use KrepAPI without writing any code. Custom key bindings are defined entirely in `config.yml`, each mapped to a server command that is executed when the player presses the assigned key. The plugin handles the full handshake, binding dispatch, and key event processing automatically.
@@ -49,15 +41,6 @@ The full source code is published alongside the release to serve as a clean, wel
 - On `s2c_bindings` reception: restore previously saved user remaps for known `actionId`s instead of overwriting them
 - On controls screen key change: write the updated binding to `krepapi_bindings.json` immediately
 - Client-side local bindings stored separately in `krepapi_local.json`
-
----
-
-## Minecraft 1.26.x Support
-
-- Update Yarn mappings, Fabric Loom, and Fabric API to target 1.26.x
-- Bump `KrepapiProtocolVersion.CURRENT` if field order or wire semantics change (per the versioning policy in `protocol.md`)
-- Adjust `minModVersion` in `s2c_hello` accordingly
-- Compile the Paper plugin against the 1.26.x Paper API; `Player.sendPluginMessage` compatibility is expected to be retained
 
 ---
 
